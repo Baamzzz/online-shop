@@ -70,7 +70,7 @@ document.querySelectorAll("form[data-upload]").forEach((form) => {
             const response = await fetch(`/api/v1${form.dataset.upload}`, {
                 method: "POST",
                 body: new FormData(form), // the browser builds the multipart body itself
-                credentials: "same_origin",
+                credentials: "same-origin",
             });
             const data = await response.json().catch(() => null);
             if (!response.ok) throw new Error(errorMessage(data, response.status));

@@ -7,6 +7,9 @@
     <h1>{{ product.name }}</h1>
     <p>{{ product.category.name if product.category else "" }}</p>
   </hgroup>
+  {% if product.image_url %}
+    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-photo">
+  {% endif %}
   {% if product.description %}<p>{{ product.description }}</p>{% endif %}
   <p class="price">£{{ product.price }}</p>
   {% if reviews.average_rating %}

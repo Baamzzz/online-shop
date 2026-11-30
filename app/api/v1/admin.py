@@ -1,10 +1,10 @@
 """Admin-only routes. Every route in this router requires the admin role."""
-from fastapi import APIRouter, Depends, HTTPException, Query, status, File, UploadFile
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from google.cloud.storage import Bucket
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
-
-from typing import Annotated
-from google.cloud.storage import Bucket
 
 from app.core.deps import DbSession, MongoDb, require_admin
 from app.models import Category, Order, Product, PromoCode, User
@@ -23,7 +23,8 @@ from app.schemas.product import (
     ProductUpdate,
 )
 from app.schemas.user import UserOut
-from app.services import events, storage as storage_service
+from app.services import events
+from app.services import storage as storage_service
 from app.services.storage import MAX_BYTES, UploadError, get_bucket
 
 # Applying require_admin at router level makes every route here admin-only by default,
@@ -155,7 +156,7 @@ def upload_product_image(
     product_id: int,
     db: DbSession,
     bucket: Annotated[Bucket, Depends(get_bucket)],
-    file: UploadFile = File(...),
+    file: Annotated[UploadFile, File()],
 ) -> Product:
     """Upload a product photo to Cloud Storage and save its URL on the product."""
     product = _get_product_or_404(db, product_id)
