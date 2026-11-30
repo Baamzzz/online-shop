@@ -24,6 +24,9 @@
 <div class="product-grid">
   {% for product in products %}
   <article>
+    {% if product.image_url %}
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" class="product-image">
+    {% endif %}
     <header><a href="/products/{{ product.id }}">{{ product.name }}</a></header>
     {% if product.description %}<p>{{ product.description }}</p>{% endif %}
     <footer>

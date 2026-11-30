@@ -13,3 +13,5 @@ itsdangerous
 httpx
 pymongo
 jinja2
+google-cloud-storage
+python-multipart

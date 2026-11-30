@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     mongo_uri: str = "mongodb://localhost:27017"
     mongo_db_name: str = "online_shop"
 
+    # Google Cloud Storage bucket for product images (unstructured data)
+    gcs_bucket_name: str = ""
+
     # Auth Settings
     jwt_secret_key: str = DEFAULT_SECRET
     jwt_algorithm: str = "HS256"

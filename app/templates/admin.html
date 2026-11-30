@@ -63,6 +63,19 @@
 </article>
 
 <article>
+  <header>Product images</header>
+  {% for product in products %}
+  <form data-upload="/admin/products/{{ product.id }}/image" data-redirect="/admin">
+    <fieldset role="group">
+      <input type="text" value="{{ product.name }}{% if product.image_url %} ✓{% endif %}" readonly aria-label="Product">
+      <input type="file" name="file" accept="image/jpeg,image/png,image/webp" required aria-label="Image file">
+      <input type="submit" value="Upload">
+    </fieldset>
+  </form>
+  {% endfor %}
+</article>
+
+<article>
   <header>Add a product</header>
   <form data-api="/admin/products" data-redirect="/admin">
     <label>Name <input type="text" name="name" required maxlength="100"></label>

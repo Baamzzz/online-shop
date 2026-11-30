@@ -105,7 +105,7 @@ def cart_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUse
 
 
 @router.get("/orders", response_class=HTMLResponse)
-def orders_page(request: Request, db: DbSession, user: OptionalUser, mongo: MongoDb, placed: bool = False):
+def orders_page(request: Request, db: DbSession, user: OptionalUser, placed: bool = False):
     """The customer's order history. ?placed=1 shows a thank-you message after checkout."""
     if user is None:
         return _login_redirect()
@@ -141,5 +141,8 @@ def admin_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUs
         "low_stock": db.scalars(low_stock.order_by(Product.stock)).all(),
         "recent_orders": db.scalars(recent_orders).all(),
         "categories": db.scalars(select(Category).order_by(Category.name)).all(),
+        "products": db.scalars(
+            select(Product).where(Product.is_active.is_(True)).order_by(Product.name)
+        ).all(),
     }
     return templates.TemplateResponse(request, "admin.html", context)
