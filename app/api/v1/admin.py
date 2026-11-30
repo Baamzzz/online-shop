@@ -1,7 +1,10 @@
 """Admin-only routes. Every route in this router requires the admin role."""
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, File, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
+
+from typing import Annotated
+from google.cloud.storage import Bucket
 
 from app.core.deps import DbSession, MongoDb, require_admin
 from app.models import Category, Order, Product, PromoCode, User
@@ -20,7 +23,8 @@ from app.schemas.product import (
     ProductUpdate,
 )
 from app.schemas.user import UserOut
-from app.services import events
+from app.services import events, storage as storage_service
+from app.services.storage import MAX_BYTES, UploadError, get_bucket
 
 # Applying require_admin at router level makes every route here admin-only by default,
 # so a new admin route can't accidentally be left unprotected
@@ -145,3 +149,22 @@ def analytics(
             for row in events.top_searches(mongo, days)
         ],
     )
+
+@router.post("/products/{product_id}/image", response_model=ProductOut)
+def upload_product_image(
+    product_id: int,
+    db: DbSession,
+    bucket: Annotated[Bucket, Depends(get_bucket)],
+    file: UploadFile = File(...),
+) -> Product:
+    """Upload a product photo to Cloud Storage and save its URL on the product."""
+    product = _get_product_or_404(db, product_id)
+    # Read at most one bye over the limit, so a huge upload can't fill the server's memory
+    data = file.file.read(MAX_BYTES + 1)
+    try:
+        product.image_url = storage_service.upload_product_image(bucket, data)
+    except UploadError as error:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
+    db.commit()
+    db.refresh(product)
+    return product

@@ -70,6 +70,25 @@ document.querySelectorAll("form[data-api]").forEach((form) => {
     });
 });
 
+// Any <form data-upload="/path"> sends its file to that API endpoint (multipart, not JSON)
+document.querySelectorAll("form[data-upload]").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        try {
+            const response = await fetch(`/api/v1${form.dataset.upload}`, {
+                method: "POST",
+                body: new FormData(form), // the browser builds the multipart body itself
+                credentials: "same_origin",
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok) throw new Error(errorMessage(data, response.status));
+            window.location.href = form.dataset.redirect || window.location.href;
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    });
+});
+
 document.getElementById("logout")?.addEventListener("click", async () => {
     await api("/auth/logout", { method: "POST" });
     window.location.href = "/";
