@@ -8,6 +8,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
 from app.core.rate_limit import limiter
 from app.db.mongo import get_mongo
 from app.db.session import Base, get_db
@@ -103,3 +104,8 @@ def latte(db_session):
     db_session.add(product)
     db_session.commit()
     return product
+
+@pytest.fixture(autouse=True)
+def no_real_pubsub(monkeypatch):
+    """Tests never publish to the real Pub/Sub topic, even when .env configures one."""
+    monkeypatch.setattr(settings, "pubsub_order_topic", "")
