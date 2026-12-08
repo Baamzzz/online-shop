@@ -3,3 +3,4 @@ pytest-cov
 httpx2
 ruff
 mongomock
+functions-framework
