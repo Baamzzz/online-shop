@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Order, OrderItem, Product, PromoCode, User
 from app.schemas.order import OrderItemIn
+from app.services.notifications import publish_order_placed
 
 PENNY = Decimal("0.01")
 
@@ -85,4 +86,5 @@ def place_order(
     db.add(order)
     db.commit() # Stock, promo usage and the order are all saved together, or not at all
     db.refresh(order)
+    publish_order_placed(order, user) # after the commit: only announce orders that really exist
     return order

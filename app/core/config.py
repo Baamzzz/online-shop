@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     # Google Cloud Storage bucket for product images (unstructured data)
     gcs_bucket_name: str = ""
 
+    #Google Pub/Sub: the app announces new orders here for the cloud functions
+    gcp_project_id: str = ""
+    pubsub_order_topic: str = ""
+
     # Auth Settings
     jwt_secret_key: str = DEFAULT_SECRET
     jwt_algorithm: str = "HS256"
