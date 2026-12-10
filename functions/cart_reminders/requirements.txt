@@ -1,0 +1,3 @@
+functions-framework
+pymongo
+psycopg[binary]
