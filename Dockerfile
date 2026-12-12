@@ -21,4 +21,4 @@ RUN useradd --create-home appuser
 USER appuser
 
 # Cloud Run says which port to use in $PORT (8080 by default)
-CMD exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --fowarded-allow-ips="*"
+CMD exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips="*"
