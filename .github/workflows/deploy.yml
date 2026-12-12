@@ -1,0 +1,37 @@
+name: Deploy
+
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read # read the code
+    id-token: write # asks GitHub for the signed token Google will check
+
+jobs:
+    test:
+        uses: ./.github/workflows/ci.yml
+    deploy:
+        needs: test
+        runs-on: ubuntu-latest
+        env:
+            IMAGE: europe-west2-docker.pkg.dev/online-shop-511815/shop/online-shop:${{ github.sha }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Sign in to Google Cloud (no stored keys)
+              uses: google-github-actions/auth@v2
+              with:
+                  workload_identity_provider: projects/891982509510/locations/global/workloadIdentityPools/github/providers/github-provider
+                  service_account: github-deployer@online-shop-511815.iam.gserviceaccount.com
+
+            - uses: google-github-actions/setup-gcloud@v2
+
+            - name: Build and push the image
+              run: |
+                  gcloud auth configure-docker europe-west2-docker.pkg.dev --quiet
+                  docker build -t "$IMAGE" .
+                  docker push "$IMAGE"
+
+            - name: Deploy to Cloud Run
+              run: gcloud run deploy online-shop --image="$IMAGE" --region=europe-west2 --quiet
