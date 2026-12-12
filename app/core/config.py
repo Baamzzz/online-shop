@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # Secure cookies are only sent over HTTPS: off locally, on in production
     cookie_secure: bool = False
 
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file=".env", str_strip_whitespace=True)
 
     @model_validator(mode="after")
     def refuse_default_secret_in_production(self) -> "Settings":
