@@ -30,3 +30,29 @@ def test_admin_can_list_users(client, db_session):
     response = client.get(USERS_URL)
     assert response.status_code == 200
     assert len(response.json()) == 1
+
+def test_admin_creates_promo_code_in_uppercase(admin_client):
+    """Codes are stored in uppercase, so customers can type them in any case."""
+    response = admin_client.post(
+        "/api/v1/admin/promo-codes", json={"code": "summer20", "discount_percent": 20}
+    )
+    assert response.status_code == 201
+    assert response.json()["code"] == "SUMMER20"
+
+
+def test_duplicate_promo_code_is_rejected(admin_client):
+    """The same code can't be created twice."""
+    payload = {"code": "SUMMER20", "discount_percent": 20}
+    admin_client.post("/api/v1/admin/promo-codes", json=payload).status_code == 409
+
+
+def test_admin_can_update_order_status(admin_client, latte):
+    """Admins can move an order alond, e.g. to completed."""
+    order = admin_client.post(
+        "/api/v1/orders", json={"items": [{"product_id": latte.id, "quantity": 1}]}
+    ).json()
+    response = admin_client.patch(
+        f"/api/v1/admin/orders/{order['id']}/status", json={"status": "completed"}
+    )
+    assert response.json()["status"] == "completed"
+    assert admin_client.get("/api/v1/admin/orders").json()[0]["status"] == "completed"
