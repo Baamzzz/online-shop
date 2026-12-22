@@ -1,4 +1,5 @@
 """Product review logic. Reviews live in MongoDB; purchase checks use Postgres."""
+
 from datetime import UTC, datetime
 
 from bson import ObjectId
@@ -48,7 +49,9 @@ def has_bought(db: Session, user_id: int, product_id: int) -> bool:
     return db.scalar(query) is not None
 
 
-def add_review(db: Session, mongo: Database, user: User, product_id: int, data: ReviewIn) -> ReviewOut:
+def add_review(
+    db: Session, mongo: Database, user: User, product_id: int, data: ReviewIn
+) -> ReviewOut:
     """Save a review from a verified buyer. One review per customer per product."""
     if not has_bought(db, user.id, product_id):
         raise ReviewError(403, "Only customers who bought this product can review it")
@@ -64,11 +67,11 @@ def add_review(db: Session, mongo: Database, user: User, product_id: int, data: 
         "created_at": datetime.now(UTC),
     }
     if data.comment and data.comment.strip():
-        doc["comment"] = data.comment.strip() # Only stored when there is one
-
+        doc["comment"] = data.comment.strip()  # Only stored when there is one
 
     doc["_id"] = mongo.reviews.insert_one(doc).inserted_id
     return _to_out(doc)
+
 
 def product_reviews(mongo: Database, product_id: int, limit: int = 20) -> ReviewSummary:
     """Average rating and count (via an aggregation pipeline) plus the newest reviews."""
@@ -90,6 +93,7 @@ def product_reviews(mongo: Database, product_id: int, limit: int = 20) -> Review
         review_count=summary["count"] if summary else 0,
         reviews=[_to_out(doc) for doc in docs],
     )
+
 
 def mark_helpful(mongo: Database, review_id: str, user_id: int) -> None:
     """Record a 'helpful' vote. $addToSet means each user's vote counts only once."""

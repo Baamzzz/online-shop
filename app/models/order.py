@@ -1,4 +1,5 @@
 """Order models: orders line items and promo codes."""
+
 import enum
 from datetime import datetime
 from decimal import Decimal
@@ -12,7 +13,6 @@ from app.db.session import Base
 if TYPE_CHECKING:
     from app.models.product import Product
     from app.models.user import User
-
 
 
 class OrderStatus(enum.StrEnum):
@@ -56,9 +56,7 @@ class Order(Base):
     discount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=Decimal("0.00"))
     total: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     promo_code_id: Mapped[int | None] = mapped_column(ForeignKey("promo_codes.id"))
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now()
-    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped["User"] = relationship(back_populates="orders")
     items: Mapped[list["OrderItem"]] = relationship(

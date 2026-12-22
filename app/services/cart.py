@@ -1,7 +1,7 @@
 """Shhopping cart logic. Carts live in MongoDB as one document per user:
 
-    {"_id": <user id>, "items": [{"product_id": 1, "quantity": 2}],
-     "updated_at": <datetime>, "reminder_sent": false}
+{"_id": <user id>, "items": [{"product_id": 1, "quantity": 2}],
+ "updated_at": <datetime>, "reminder_sent": false}
 """
 
 from datetime import UTC, datetime
@@ -25,9 +25,9 @@ def _save_items(mongo: Database, user_id: int, items: list[dict]) -> None:
     """Replace the cart's items. upsert=True creates the cart on first use."""
     mongo.carts.update_one(
         {"_id": user_id},
-    # updated_at and reminder_sent drive the abandoned-cart reminder (Stage 8)
-    {"$set": {"items": items, "updated_at": datetime.now(UTC), "reminder_sent": False}},
-    upsert=True,
+        # updated_at and reminder_sent drive the abandoned-cart reminder (Stage 8)
+        {"$set": {"items": items, "updated_at": datetime.now(UTC), "reminder_sent": False}},
+        upsert=True,
     )
 
 

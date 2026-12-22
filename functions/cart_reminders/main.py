@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 DISCOUNT_PERCENT = 10
 CODE_VALID_DAYS = 7
-BATCH_SIZE = 100 # Cap each run, so one slow run can't go on forever
+BATCH_SIZE = 100  # Cap each run, so one slow run can't go on forever
 SENDGRID_URL = "https://api.sendgrid.com/v3/mail/send"
 
 
@@ -27,36 +27,38 @@ def _env(name: str) -> str:
     """Read a setting, trimming any stray spaces or newlines (they can sneak into secrets)."""
     return os.environ.get(name, "").strip()
 
+
 def find_abandoned_carts(mongo, now: datetime, after_hours: float) -> list[dict]:
     """Carts that still have items, untouched for `after_hours`, with no reminder sent yet."""
     cutoff = now - timedelta(hours=after_hours)
     query = {
         "updated_at": {"$lte": cutoff},
         "reminder_sent": False,
-        "items.0": {"$exists": True}, # "has a first item", i.e. the cart isn't empty
+        "items.0": {"$exists": True},  # "has a first item", i.e. the cart isn't empty
     }
     return list(mongo.carts.find(query).limit(BATCH_SIZE))
+
 
 def new_promo_code() -> str:
     """A random, hard-to-guess code like COMEBACK3F1031C4."""
     return "COMEBACK" + secrets.token_hex(4).upper()
 
+
 def get_customer(conn, user_id: int) -> tuple[str, str] | None:
     """The customer's (email, name), or None if the account no longer exists."""
-    return conn.execute(
-        "SELECT email, full_name FROM users WHERE id = %s", (user_id,)
-    ).fetchone()
+    return conn.execute("SELECT email, full_name FROM users WHERE id = %s", (user_id,)).fetchone()
 
 
 def create_promo(conn, code: str, now: datetime) -> None:
     """Save a single-use promo code that expires in a week."""
     conn.execute(
         "INSERT INTO promo_codes"
-        " (code, discount_percent, expires_at, usage_limit, times_used, is_active)" 
+        " (code, discount_percent, expires_at, usage_limit, times_used, is_active)"
         " VALUES (%s, %s, %s, 1, 0, true)",
         (code, DISCOUNT_PERCENT, now + timedelta(days=CODE_VALID_DAYS)),
     )
     conn.commit()
+
 
 def build_reminder_email(name: str, code: str) -> tuple[str, str]:
     """The reminder's subject and plain-text body."""
@@ -112,6 +114,7 @@ def send_reminders(mongo, conn, now: datetime, after_hours: float) -> int:
         # Mark every cart we looked at, so none is retried every hour forever
         mongo.carts.update_one({"_id": cart["_id"]}, {"$set": {"reminder_sent": True}})
     return sent
+
 
 @functions_framework.http
 def send_cart_reminders(request):

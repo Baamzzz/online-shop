@@ -1,4 +1,5 @@
 """Shared pytest fixtures."""
+
 from decimal import Decimal
 
 import mongomock
@@ -36,6 +37,7 @@ def mongo_db():
     """An in-memory fake MongoDB for each test, so tests never touch Atlas."""
     return mongomock.MongoClient()["test_shop"]
 
+
 class FakeBlob:
     """Standss in for a Cloud Storage file: records the upload instead of sending it."""
 
@@ -51,6 +53,7 @@ class FakeBlob:
     def public_url(self):
         return f"https://storage.googleapis.com/test-bucket/{self.name}"
 
+
 class FakeBucket:
     """Stands in for a Cloud Storage bucket, holding 'uploaded' files in a dictionary."""
 
@@ -60,10 +63,12 @@ class FakeBucket:
     def blob(self, name):
         return FakeBlob(self, name)
 
+
 @pytest.fixture
 def fake_bucket():
     """A fresh fake bucket for each test, so tests never touch Google Cloud."""
     return FakeBucket()
+
 
 @pytest.fixture
 def client(db_session, mongo_db, fake_bucket):
@@ -104,6 +109,7 @@ def latte(db_session):
     db_session.add(product)
     db_session.commit()
     return product
+
 
 @pytest.fixture(autouse=True)
 def no_real_pubsub(monkeypatch):

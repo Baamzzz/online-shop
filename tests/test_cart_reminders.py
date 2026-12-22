@@ -1,4 +1,5 @@
 """Tests for the abandoned-cart reminder cloud function."""
+
 from datetime import datetime, timedelta
 
 import mongomock
@@ -20,7 +21,9 @@ def outbox(monkeypatch):
     """Capture emails, and fake the two Postgres calls, so no real database is needed."""
     sent = []
     monkeypatch.setattr(main, "send_email", lambda to, subject, body: sent.append((to, body)))
-    monkeypatch.setattr(main, "get_customer", lambda conn, user_id: (f"user{user_id}@example.com", "Alice"))
+    monkeypatch.setattr(
+        main, "get_customer", lambda conn, user_id: (f"user{user_id}@example.com", "Alice")
+    )
     monkeypatch.setattr(main, "create_promo", lambda conn, code, now: None)
     return sent
 

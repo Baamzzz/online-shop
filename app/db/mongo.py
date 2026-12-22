@@ -1,4 +1,5 @@
 """MongoDB Atlas connection, used for flexible, fast-chargin data (carts, reviews, events)."""
+
 from functools import lru_cache
 
 from pymongo import MongoClient

@@ -1,4 +1,5 @@
 """Tests for product reviews: verified buyers, one review each, ratings and helpful votes."""
+
 from tests.test_auth import LOGIN_URL, PASSWORD, register
 
 

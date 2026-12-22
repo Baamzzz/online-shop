@@ -3,6 +3,7 @@
 Triggered when messages on the 'order-placed' Pub/Sub topic, which the shop publishes
 after every successful order (see app/services/notifications.py).
 """
+
 import base64
 import json
 import logging
@@ -15,6 +16,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 SENDGRID_URL = "https://api.sendgrid.com/v3/mail/send"
+
 
 def build_email(order: dict) -> tuple[str, str]:
     """Turn an order event into an email subject and plain-text body."""
@@ -39,6 +41,7 @@ def build_email(order: dict) -> tuple[str, str]:
     subject = f"Your Bean & Bake order #{order['order_id']}"
     return subject, body
 
+
 def send_email(to: str, subject: str, body: str) -> None:
     """Send with SendGrid if it's configured; otherwise just log the email."""
     api_key = os.environ.get("SENDGRID_API_KEY")
@@ -61,6 +64,7 @@ def send_email(to: str, subject: str, body: str) -> None:
     )
     with urllib.request.urlopen(request, timeout=10) as response:
         logger.info("Sent order email to %s (status %s)", to, response.status)
+
 
 @functions_framework.cloud_event
 def send_order_email(cloud_event) -> None:

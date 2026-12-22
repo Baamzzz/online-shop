@@ -1,4 +1,5 @@
 """Tests for announcing new order on Pub/Sub."""
+
 import json
 
 from app.services import notifications
@@ -29,15 +30,17 @@ class FakePublisher:
 
 def configure(monkeypatch, publisher):
     """Helper: point the app at a fake publisher and a test topic."""
-    monkeypatch.setattr(notifications, "_publisher", lambda:publisher)
+    monkeypatch.setattr(notifications, "_publisher", lambda: publisher)
     monkeypatch.setattr(notifications.settings, "gcp_project_id", "test-project")
     monkeypatch.setattr(notifications.settings, "pubsub_order_topic", "order-placed")
+
 
 def place(client, product_id):
     """Helper: order 2 of a product."""
     return client.post(
         "/api/v1/orders", json={"items": [{"product_id": product_id, "quantity": 2}]}
     )
+
 
 def test_placing_an_order_publishes_an_event(customer, latte, monkeypatch):
     """The event carries what the confirmation email needs, and nothing more."""

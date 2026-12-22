@@ -1,5 +1,6 @@
-"""Web pages (HTML). Pages read data directly using the existing services; actions 
+"""Web pages (HTML). Pages read data directly using the existing services; actions
 such as logging in or adding to the cart are sent from the browser to the JSON API by static/app.js."""
+
 from pathlib import Path
 
 from fastapi import APIRouter, Query, Request, status
@@ -23,8 +24,6 @@ router = APIRouter(include_in_schema=False)
 
 
 @router.get("/", response_class=HTMLResponse)
-
-
 def home(
     request: Request,
     db: DbSession,
@@ -38,9 +37,7 @@ def home(
     category = int(category_id) if category_id and category_id.isdigit() else None
 
     query = (
-        select(Product)
-        .options(selectinload(Product.category))
-        .where(Product.is_active.is_(True))
+        select(Product).options(selectinload(Product.category)).where(Product.is_active.is_(True))
     )
     if q and q.strip():
         events.track(mongo, "search", user.id if user else None, query=q.strip().lower())
@@ -48,7 +45,7 @@ def home(
     if category is not None:
         query = query.where(Product.category_id == category)
 
-    context =  {
+    context = {
         "user": user,
         "q": q,
         "category_id": category,
@@ -59,8 +56,6 @@ def home(
 
 
 @router.get("/products/{product_id}", response_class=HTMLResponse)
-
-
 def product_page(
     product_id: int, request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser
 ):
@@ -82,8 +77,6 @@ def product_page(
 
 
 @router.get("/login", response_class=HTMLResponse)
-
-
 def login_page(request: Request, user: OptionalUser, registered: bool = False):
     """Login form. ?registered=1 shows a 'you can log in now' message after sign-up."""
     return templates.TemplateResponse(
@@ -92,11 +85,10 @@ def login_page(request: Request, user: OptionalUser, registered: bool = False):
 
 
 @router.get("/register", response_class=HTMLResponse)
-
-
 def register_page(request: Request, user: OptionalUser):
     """Sign-up form."""
     return templates.TemplateResponse(request, "register.html", {"user": user})
+
 
 def _login_redirect() -> RedirectResponse:
     """Send visitors who aren't logged in to the login page."""
@@ -104,8 +96,6 @@ def _login_redirect() -> RedirectResponse:
 
 
 @router.get("/cart", response_class=HTMLResponse)
-
-
 def cart_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser):
     """The customer's cart, with quantity controls and checkout."""
     if user is None:
@@ -115,8 +105,6 @@ def cart_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUse
 
 
 @router.get("/orders", response_class=HTMLResponse)
-
-
 def orders_page(request: Request, db: DbSession, user: OptionalUser, placed: bool = False):
     """The customer's order history. ?placed=1 shows a thank-you message after checkout."""
     if user is None:
@@ -130,9 +118,8 @@ def orders_page(request: Request, db: DbSession, user: OptionalUser, placed: boo
     context = {"user": user, "orders": db.scalars(query).all(), "placed": placed}
     return templates.TemplateResponse(request, "orders.html", context)
 
+
 @router.get("/admin", response_class=HTMLResponse)
-
-
 def admin_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser):
     """Admin dashboard: analytics, low stock, recent orders and adding products."""
     if user is None:
@@ -144,7 +131,7 @@ def admin_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUs
             request, "not_found.html", {"user": user}, status_code=404
         )
 
-    low_stock = select(Product).where(Product.is_active.is_(True), Product.stock <=5)
+    low_stock = select(Product).where(Product.is_active.is_(True), Product.stock <= 5)
     recent_orders = (
         select(Order).options(selectinload(Order.items)).order_by(Order.id.desc()).limit(10)
     )

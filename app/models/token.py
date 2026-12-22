@@ -1,4 +1,5 @@
 """Revoked token model: a denylist so logged-out token can't be reused."""
+
 from datetime import datetime
 
 from sqlalchemy import DateTime, String

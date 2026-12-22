@@ -1,4 +1,5 @@
 """Password hashing (Argon2id) and JWT access token helpers."""
+
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -36,7 +37,6 @@ def create_access_token(user_id: int, role: str) -> str:
         "jti": uuid.uuid4().hex,
     }
     return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
-
 
 
 def decode_access_token(token: str) -> dict:

@@ -1,4 +1,5 @@
 """Publishes business events to Google Pub/Sub, so cloud functions can react to them."""
+
 import json
 import logging
 from functools import lru_cache
@@ -16,6 +17,7 @@ def _publisher() -> pubsub_v1.PublisherClient:
     """One Pub/Sub client for the whole app (uses the same automatic credentials as storage)."""
     return pubsub_v1.PublisherClient()
 
+
 def order_placed_message(order: Order, user: User) -> dict:
     """The event's contents: only what the email needs (data minimisation)."""
     return {
@@ -24,10 +26,15 @@ def order_placed_message(order: Order, user: User) -> dict:
         "name": user.full_name,
         "total": str(order.total),
         "items": [
-            {"name": item.product.name, "quantity": item.quantity, "unit_price": str(item.unit_price)}
+            {
+                "name": item.product.name,
+                "quantity": item.quantity,
+                "unit_price": str(item.unit_price),
+            }
             for item in order.items
         ],
     }
+
 
 def publish_order_placed(order: Order, user: User) -> None:
     """Announce a new order. Skipped when not conifgured; a failure never blocks the sale."""

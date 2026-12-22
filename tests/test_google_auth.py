@@ -1,4 +1,5 @@
 """Tests fir matching Google identities to user accounts."""
+
 from sqlalchemy import func, select
 
 from app.models import User

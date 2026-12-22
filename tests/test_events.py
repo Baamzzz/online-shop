@@ -1,4 +1,5 @@
 """Tests for event tracking and admin analytics."""
+
 from pymongo.errors import PyMongoError
 
 from app.services.events import track

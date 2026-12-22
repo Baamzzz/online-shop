@@ -1,4 +1,5 @@
 """Pydantic schemas for orders and promo codes."""
+
 from datetime import datetime
 from decimal import Decimal
 

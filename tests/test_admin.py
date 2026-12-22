@@ -1,4 +1,5 @@
 """Tests for admin-only access control."""
+
 from sqlalchemy import select
 
 from app.models import User
@@ -30,6 +31,7 @@ def test_admin_can_list_users(client, db_session):
     response = client.get(USERS_URL)
     assert response.status_code == 200
     assert len(response.json()) == 1
+
 
 def test_admin_creates_promo_code_in_uppercase(admin_client):
     """Codes are stored in uppercase, so customers can type them in any case."""

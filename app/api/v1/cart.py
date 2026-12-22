@@ -1,4 +1,5 @@
 """Shopping cart routes. Every route works on the logged in users own cart."""
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.core.deps import CurrentUser, DbSession, MongoDb
@@ -10,6 +11,7 @@ from app.services import events
 from app.services.orders import OrderError, place_order
 
 router = APIRouter(prefix="/cart", tags=["cart"])
+
 
 @router.get("", response_model=CartOut)
 def view_cart(user: CurrentUser, db: DbSession, mongo: MongoDb) -> CartOut:
@@ -28,6 +30,7 @@ def set_cart_item(data: CartItemIn, user: CurrentUser, db: DbSession, mongo: Mon
     cart_service.set_quantity(mongo, user.id, data.product_id, data.quantity)
     events.track(mongo, "add_to_cart", user.id, product_id=data.product_id, quatity=data.quantity)
     return cart_service.build_cart_view(db, cart_service.get_items(mongo, user.id))
+
 
 @router.delete("/items/{product_id}", response_model=CartOut)
 def remove_cart_item(product_id: int, user: CurrentUser, db: DbSession, mongo: MongoDb) -> CartOut:
@@ -55,7 +58,6 @@ def checkout(data: CheckoutIn, user: CurrentUser, db: DbSession, mongo: MongoDb)
     except OrderError as error:
         # The cart is kept, so the customer can fix the problem and try again
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from None
-
 
     cart_service.clear(mongo, user.id)
     events.track(mongo, "checkout", user.id, order_id=order.id, total=str(order.total))

@@ -1,4 +1,5 @@
 """Pydantic schemas for the shopping cart."""
+
 from decimal import Decimal
 
 from pydantic import BaseModel, Field

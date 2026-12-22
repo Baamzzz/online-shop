@@ -1,4 +1,5 @@
 """Product review routes. Anyone can read reviews; only verified buyers can write them."""
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.core.deps import CurrentUser, DbSession, MongoDb

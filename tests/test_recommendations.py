@@ -1,4 +1,5 @@
 """Tests for 'customers who bought this also bought' recommendations."""
+
 from decimal import Decimal
 
 import pytest

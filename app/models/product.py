@@ -1,4 +1,5 @@
 """Product catalogue models: categories and products."""
+
 from decimal import Decimal
 
 from sqlalchemy import CheckConstraint, ForeignKey, Numeric, String
@@ -18,11 +19,10 @@ class Category(Base):
     products: Mapped[list["Product"]] = relationship(back_populates="category")
 
 
-
 class Product(Base):
     """An item for sale. Flexible extra details (Allergens etc.) will live in MongoDB."""
 
-    __tablename__= "products"
+    __tablename__ = "products"
     __table_args__ = (
         CheckConstraint("price >= 0", name="ck_product_price_not_negative"),
         CheckConstraint("stock >= 0", name="ck_product_stock_not_negative"),

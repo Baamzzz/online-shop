@@ -1,4 +1,5 @@
 """Public product catalogue routes: anyone can browse."""
+
 from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -28,9 +29,7 @@ def list_products(
     # selecintload fetches every product's category in one extra query,
     # instead of one query per product (the "N+1 query" problem)
     query = (
-        select(Product)
-        .options(selectinload(Product.category))
-        .where(Product.is_active.is_(True))
+        select(Product).options(selectinload(Product.category)).where(Product.is_active.is_(True))
     )
     if q:
         # SQLAlchemy sends q as a bound parameter, so user input can't inject SQL
@@ -39,7 +38,6 @@ def list_products(
         query = query.where(Product.category_id == category_id)
     query = query.order_by(Product.name).limit(limit).offset(offset)
     return list(db.scalars(query))
-
 
 
 @router.get("/products/{product_id}", response_model=ProductOut)
