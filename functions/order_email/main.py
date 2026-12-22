@@ -1,7 +1,7 @@
 """Cloud function: sends an order confirmation email when an order is placed.
 
 Triggered when messages on the 'order-placed' Pub/Sub topic, which the shop publishes
-after every succesful order (see app/services/notifications.py).
+after every successful order (see app/services/notifications.py).
 """
 import base64
 import json

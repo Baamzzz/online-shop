@@ -9,7 +9,7 @@ WORKDIR /APP
 
 # Installs packages first, so Docker can reuse this step when only the code changes
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt
 
 # Copy in the application code
 COPY app ./app

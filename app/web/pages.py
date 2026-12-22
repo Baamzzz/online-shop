@@ -23,6 +23,8 @@ router = APIRouter(include_in_schema=False)
 
 
 @router.get("/", response_class=HTMLResponse)
+
+
 def home(
     request: Request,
     db: DbSession,
@@ -57,6 +59,8 @@ def home(
 
 
 @router.get("/products/{product_id}", response_class=HTMLResponse)
+
+
 def product_page(
     product_id: int, request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser
 ):
@@ -78,6 +82,8 @@ def product_page(
 
 
 @router.get("/login", response_class=HTMLResponse)
+
+
 def login_page(request: Request, user: OptionalUser, registered: bool = False):
     """Login form. ?registered=1 shows a 'you can log in now' message after sign-up."""
     return templates.TemplateResponse(
@@ -86,16 +92,20 @@ def login_page(request: Request, user: OptionalUser, registered: bool = False):
 
 
 @router.get("/register", response_class=HTMLResponse)
+
+
 def register_page(request: Request, user: OptionalUser):
     """Sign-up form."""
     return templates.TemplateResponse(request, "register.html", {"user": user})
 
 def _login_redirect() -> RedirectResponse:
-    """Send visitores who aren't logged in to the login page."""
+    """Send visitors who aren't logged in to the login page."""
     return RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.get("/cart", response_class=HTMLResponse)
+
+
 def cart_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser):
     """The customer's cart, with quantity controls and checkout."""
     if user is None:
@@ -105,6 +115,8 @@ def cart_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUse
 
 
 @router.get("/orders", response_class=HTMLResponse)
+
+
 def orders_page(request: Request, db: DbSession, user: OptionalUser, placed: bool = False):
     """The customer's order history. ?placed=1 shows a thank-you message after checkout."""
     if user is None:
@@ -119,6 +131,8 @@ def orders_page(request: Request, db: DbSession, user: OptionalUser, placed: boo
     return templates.TemplateResponse(request, "orders.html", context)
 
 @router.get("/admin", response_class=HTMLResponse)
+
+
 def admin_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser):
     """Admin dashboard: analytics, low stock, recent orders and adding products."""
     if user is None:

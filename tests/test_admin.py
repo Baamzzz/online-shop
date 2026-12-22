@@ -43,7 +43,8 @@ def test_admin_creates_promo_code_in_uppercase(admin_client):
 def test_duplicate_promo_code_is_rejected(admin_client):
     """The same code can't be created twice."""
     payload = {"code": "SUMMER20", "discount_percent": 20}
-    admin_client.post("/api/v1/admin/promo-codes", json=payload).status_code == 409
+    admin_client.post("/api/v1/admin/promo-codes", json=payload)
+    assert admin_client.post("/api/v1/admin/promo-codes", json=payload).status_code == 409
 
 
 def test_admin_can_update_order_status(admin_client, latte):
