@@ -8,7 +8,9 @@
     <p>{{ product.category.name if product.category else "" }}</p>
   </hgroup>
   {% if product.image_url %}
-    <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-photo">
+    <div class="photo-frame" style="--photo: url('{{ product.image_url }}')">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-photo">
+    </div>
   {% endif %}
   {% if product.description %}<p>{{ product.description }}</p>{% endif %}
   <p class="price">£{{ product.price }}</p>

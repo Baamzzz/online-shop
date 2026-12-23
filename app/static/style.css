@@ -19,12 +19,27 @@
   border-radius: 0.5rem;
   margin-bottom: 0.5rem;
 }
+
+.photo-frame {
+  position: relative;
+  overflow: hidden;          
+  height: 22rem;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.photo-frame::before {
+  content: "";
+  position: absolute;
+  inset: -20px;             
+  background: var(--photo) center / cover;
+  filter: blur(20px) brightness(0.6);   
+}
+
 .product-photo {
+  position: relative;        
   display: block;
   width: 100%;
-  max-width: 36rem;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  margin: 0 auto 1rem;
-  border-radius: 0.5rem;
+  height: 100%;
+  object-fit: contain;
 }
