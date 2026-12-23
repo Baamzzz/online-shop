@@ -36,6 +36,12 @@
     </tbody>
     <tfoot>
       <tr><th colspan="3">Subtotal</th><th>£{{ cart.subtotal }}</th><th></th></tr>
+      <tr id="discount-row" hidden>
+        <th colspan="3" id="discount-label">Discount</th><th id="discount-amount"></th><th></th>
+      </tr>
+      <tr id="total-row" hidden>
+        <th colspan="3">Total</th><th id="total-amount"></th><th></th>
+      </tr>
     </tfoot>
   </table>
 </div>
@@ -47,7 +53,7 @@
     <label for="promo-code">Promo code (optional)</label>
     <fieldset role="group">
       <input type="text" id="promo-code" name="code" maxlength="30" autocomplete="off">
-      <input type="sumbit" value="Apply" class="secondary">
+      <input type="submit" value="Apply" class="secondary">
     </fieldset>
   </form>
   <p id="promo-result" hidden></p>
