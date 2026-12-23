@@ -81,17 +81,32 @@ document.querySelectorAll("form[data-upload]").forEach((form) => {
     });
 });
 
+// Show or hide the Discount and Total rows in the cart table
+function showDiscount(label, discount, total) {
+  document.getElementById("discount-label").textContent = label;
+  document.getElementById("discount-amount").textContent = discount;
+  document.getElementById("total-amount").textContent = total;
+  document.getElementById("discount-row").hidden = false;
+  document.getElementById("total-row").hidden = false;
+}
+
+function hideDiscount() {
+  document.getElementById("discount-row").hidden = true;
+  document.getElementById("total-row").hidden = true;
+}
+
 // Promo code box: checks the code and previews the discount, without placing the order
 const promoForm = document.querySelector("form[data-promo]");
 promoForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const code = promoForm.querySelector("[name=code]").ariaValueMax.trim();
+    const code = promoForm.querySelector("[name=code]").value.trim();
     const result = document.getElementById("promo-result");
     const applied = document.getElementById("applied-promo");
 
     if (!code) {
         applied.value = "";
         result.hidden = true;
+        hideDiscount();
         return;
     }
 
@@ -107,12 +122,16 @@ promoForm?.addEventListener("submit", async (event) => {
         const pounds = (pence) => (pence / 100).toFixed(2);
 
         applied.value = promo.code;
-        result.textContent =
-            `${promo.code} applied: ${promo.discount_percent}% off (-£${pounds(discountPence)}). ` +
-            `New total £${pounds(subtotalPence - discountPence)}`;
+        showDiscount(
+            `Discount (${promo.code}, ${promo.discount_percent}% off)`,
+            `-£${pounds(discountPence)}`,
+            `£${pounds(subtotalPence - discountPence)}`
+        );
+        result.textContent = `${promo.code} applied!`
         result.className = "message success";
     } catch (error) {
         applied.value = ""; // a rejectede code must not be sent with the order
+        hideDiscount();
         result.textContent = error.message;
         result.className = "message error";
     }
