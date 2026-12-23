@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -14,6 +14,31 @@ from app.core.rate_limit import limiter
 from app.web import pages
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
+
+# Content Security Policy: which sources the browser may load things from
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "img-src 'self' data: https:; "
+    "frame-ancestors 'none'; "
+    "base-uri 'self'; "
+    "form-action 'self'; "
+    "object-src 'none'"
+)
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Add security headers to every response."""
+    response = await call_next(request)
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Strict-Transport-Security"] = "camera=(), microphone=(), geolocation=()"
+    # The /docs page uses inline scripts from a CDN, so it would break under the CSP
+    if not request.url.path.startswith(("/docs", "/redoc")):
+        response.headers["Content-Security-Policy"] = CSP
+    return response
 
 # Signed session cookie, used only to hold the OAuth state during Google sign-in
 app.add_middleware(
