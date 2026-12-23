@@ -42,10 +42,18 @@
 
 <article>
   <h2>Checkout</h2>
-  <form data-api="/cart/checkout" data-redirect="/orders?placed=1">
-    <label>Promo code (optional)
-      <input type="text" name="promo_code" maxlength="30" autocomplete="off">
-    </label>
+
+  <form data-promo data-subtotal="{{ cart.subtotal }}">
+    <label for="promo-code">Promo code (optional)</label>
+    <fieldset role="group">
+      <input type="text" id="promo-code" name="code" maxlength="30" autocomplete="off">
+      <input type="sumbit" value="Apply" class="secondary">
+    </fieldset>
+  </form>
+  <p id="promo-result" hidden></p>
+
+  <form data-api="/cart/checkout/" data-redirect="/orders?placed=1">
+    <input type="hidden" name="promo_code" id="applied-promo">
     <input type="submit" value="Place order">
   </form>
 </article>

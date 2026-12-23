@@ -81,6 +81,44 @@ document.querySelectorAll("form[data-upload]").forEach((form) => {
     });
 });
 
+// Promo code box: checks the code and previews the discount, without placing the order
+const promoForm = document.querySelector("form[data-promo]");
+promoForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const code = promoForm.querySelector("[name=code]").ariaValueMax.trim();
+    const result = document.getElementById("promo-result");
+    const applied = document.getElementById("applied-promo");
+
+    if (!code) {
+        applied.value = "";
+        result.hidden = true;
+        return;
+    }
+
+    try {
+        const promo = await api("/promo/validate", {
+            method: "POST",
+            body: JSON.stringify({ code }),
+        });
+        // Work in pence to avoid rounding errors. This is only a preview:
+        // the server recalculates the real total when the order is placed.
+        const subtotalPence = Math.round(Number(promoForm.dataset.subtotal) * 100);
+        const discountPence = Math.round((subtotalPence * promo.discount_percent) / 100);
+        const pounds = (pence) => (pence / 100).toFixed(2);
+
+        applied.value = promo.code;
+        result.textContent =
+            `${promo.code} applied: ${promo.discount_percent}% off (-£${pounds(discountPence)}). ` +
+            `New total £${pounds(subtotalPence - discountPence)}`;
+        result.className = "message success";
+    } catch (error) {
+        applied.value = ""; // a rejectede code must not be sent with the order
+        result.textContent = error.message;
+        result.className = "message error";
+    }
+    result.hidden = false;
+});
+
 document.getElementById("logout")?.addEventListener("click", async () => {
     await api("/auth/logout", { method: "POST" });
     window.location.href = "/";
