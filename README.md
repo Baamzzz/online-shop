@@ -4,11 +4,11 @@
 
 **Live site:** https://online-shop-891982509510.europe-west2.run.app
 
-## What It is:
+## What It is
 
 Bean & Bake is an online ordering shop website built for a cafe, it was built in Python and it was designed with the intention of increasing sales and being secure.
 
-## Features:
+## Features
 
 - Customer features: browse and search, product pages, reviews (verified buyers only), "customers also bought" section, cart page, promo codes, checkout, order history and Google sign-in option.
 
@@ -16,7 +16,7 @@ Bean & Bake is an online ordering shop website built for a cafe, it was built in
 
 - Sales features: recommendations, ratings, promo codes, abandoned-cart emails with single-use discounts, analytics on what to promote.
 
-## Architecture:
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -43,7 +43,7 @@ MongoDB was used for data whose shape varies or changes constantly such as: cart
 
 Cloud Storage for unstructured files such as the images.
 
-## Tech Stack:
+## Tech Stack
 
 | Area | Technology |
 | --- | --- |
@@ -57,7 +57,7 @@ Cloud Storage for unstructured files such as the images.
 | CI/CD | GitHub Actions, Docker |
 | Testing and quality | pytest, mongomock, ruff |
 
-## Security features:
+## Security features
 
 ### Logging in and staying logged in
 
@@ -87,7 +87,7 @@ The purpose of rate limiting is so that after five wrong attempts in a minute yo
 This can be found at `app/core/rate_limit.py` and can be tested on test_login_is_rate_limited
 
 #### Sign in with Google (OAuth 2.0 with PKCE)
-The idea behind this is that Google checks who you are, so your Google password never reaches the app. PKCE is like a secret handshake, the one-time code Google sends back is useless to anyone who doesn't know the handshake. this lowers password reuse risks and stolen login codes from being replayed.
+The idea behind this is that Google checks who you are, so your Google password never reaches the app. PKCE is like a secret handshake, the one-time code Google sends back is useless to anyone who doesn't know the handshake. This lowers password reuse risks and stolen login codes from being replayed.
 
 This can be found in `app/core/oauth.py` and can be tested in test_google_auth.py
 
@@ -118,12 +118,12 @@ SQLAlchemy was used throughout, and %s as placeholders in the cart reminder func
 #### Escaping output (XSS protection)
 Reviews are shown "behind glass", which means that You can see the text but it cant do anything like running code. This prevents people from posting a review containing a script that runs in other people's browsers. 
 
-this was possible with Jinja autoescaping, and textContent in app.js, this can be tested in test_review_comments_are_escaped
+This was possible with Jinja autoescaping, and textContent in app.js, this can be tested in test_review_comments_are_escaped
 
 #### Safe image Uploads
 The idea is that we check what's actually in the box, not the label that it has. Every image type starts with a known byte pattern. Files also get random names and a 5 MB limit. This helps prevent malicious files disguised as images, overwriting files and huge uploads filling memory. 
 
-this can be found in `app/services/storage.py` and tested in test_fake_image_is_rejected
+This can be found in `app/services/storage.py` and tested in test_fake_image_is_rejected
 
 ### Cloud and infrastructure
 
@@ -143,9 +143,9 @@ Instead of giving GitHub a copy of a master key, GitHub shows a one-time visitor
 This can be seen in `.github/workflows/deploy.yml`
 
 #### Private cloud function
-The idea is, a staff-only door with an ID scanner. Only the scheduler's signed pass gets through. this stops strangers from triggering reminder emails and promo codes manually.
+The idea is, a staff-only door with an ID scanner. Only the scheduler's signed pass gets through. This stops strangers from triggering reminder emails and promo codes manually.
 
-this can be seen when you try to make a request without a token you get error 403.
+This can be seen when you try to make a request without a token you get error 403.
 
 ### Other hardening
 
@@ -161,7 +161,7 @@ this can be seen when you try to make a request without a token you get error 40
 
 ## Testing 
 
-The project has 100 automated tests with about 90% code coverage. They chekc normal use (placing an order, adding to the cart, writing a review) as well as attacks and mistakes, such as paying with a fake price, viewing someone else's order, or uploading a disguised file.
+The project has 100 automated tests with about 90% code coverage. They check normal use (placing an order, adding to the cart, writing a review) as well as attacks and mistakes, such as paying with a fake price, viewing someone else's order, or uploading a disguised file.
 
 The tests never touch the real databases or Google Cloud. Instead they use stand-ins: an in-memory SQLite database instead of Neon, mongomock instead of MongoDB Atlas, and fake versions of the storage bucket and Pub/Sub. This makes them fast, safe to run anywhere, and means no passwords are needed to run them.
 
@@ -214,5 +214,13 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for every setup step, command and setting, an
 | Cloud security | See the Security section | `app/core`, `DEPLOYMENT.md` |
 | Deployment | Docker on Cloud Run, auto-deployed by GitHub Actions | `Dockerfile`, `.github/workflows`, `DEPLOYMENT.md` |
 | Front End | Shop, product, cart, checkout, orders and admin pages | `app/templates`, `app/web` |
-| Code Quality | Docstring, type hints, ruff, 100 tests, CI, feature branches and pull requests | `tests/`, `.github/workflows/ci.yml` |
+| Code Quality | Docstrings, type hints, ruff, 100 tests, CI, feature branches and pull requests | `tests/`, `.github/workflows/ci.yml` |
 
+## Screenshots
+
+![Shop home page](docs/screenshots/home.png)
+![Product page with reviews and recommendations](docs/screenshots/product.png)
+![Cart with a promo code applied](docs/screenshots/cart.png)
+![My orders](docs/screenshots/orders.png)
+![Admin dashboard](docs/screenshots/admin.png)
+![Admin dashboard (continued)](docs/screenshots/admin2.png)

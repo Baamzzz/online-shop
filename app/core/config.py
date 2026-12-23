@@ -1,4 +1,4 @@
-"""Application configuration, loaded from environment cariables or a .env file."""
+"""Application configuration, loaded from environment variables or a .env file."""
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,7 +47,7 @@ class Settings(BaseSettings):
             self.jwt_secret_key,
             self.session_secret_key,
         ):
-            raise ValueError("JWT_SECRET_KEY must be set in production")
+            raise ValueError("JWT_SECRET_KEY and SESSION_SECRET_KEY must be set in production")
         return self
 
 

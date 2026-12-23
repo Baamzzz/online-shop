@@ -82,7 +82,7 @@ class PromoCheck(BaseModel):
 
 
 class PromoCheckOut(BaseModel):
-    """Result of a succesful promo code check."""
+    """Result of a successful promo code check."""
 
     code: str
     discount_percent: int

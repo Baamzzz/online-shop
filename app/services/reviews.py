@@ -32,7 +32,7 @@ def _to_out(doc: dict) -> ReviewOut:
         product_id=doc["product_id"],
         author_name=doc["author_name"],
         rating=doc["rating"],
-        comment=doc.get("comment"),  # .get becuase the field only exists if written
+        comment=doc.get("comment"),  # .get because the field only exists if written
         helpful_votes=len(doc.get("helpful_votes", [])),
         created_at=doc["created_at"],
     )

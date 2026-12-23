@@ -7,7 +7,7 @@ import pytest
 
 from functions.cart_reminders import main
 
-NOW = datetime(2026, 12, 10, 12, 0)
+NOW = datetime(2026, 12, 10, 12, 0)  # noqa: DTZ001 (naive UTC, matching how MongoDB returns dates)
 
 
 @pytest.fixture

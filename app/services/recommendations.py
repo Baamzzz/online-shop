@@ -17,7 +17,7 @@ from app.models import OrderItem, Product
 
 
 def compute_all(db: Session, mongo: Database, per_product: int = 4) -> int:
-    """Rebuild every product's recomendations. Returns how many products got some."""
+    """Rebuild every product's recommendations. Returns how many products got some."""
     # Group the products in each order: {order_id: {product_id, ...}}
     by_order: defaultdict[int, set[int]] = defaultdict(set)
     for order_id, product_id in db.execute(select(OrderItem.order_id, OrderItem.product_id)):
