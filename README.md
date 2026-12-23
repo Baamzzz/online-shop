@@ -216,3 +216,11 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for every setup step, command and setting, an
 | Front End | Shop, product, cart, checkout, orders and admin pages | `app/templates`, `app/web` |
 | Code Quality | Docstring, type hints, ruff, 100 tests, CI, feature branches and pull requests | `tests/`, `.github/workflows/ci.yml` |
 
+## Screenshots
+
+![Shop home page](docs/screenshots/home.png)
+![Product page with reviews and recommendations](docs/screenshots/product.png)
+![Cart with a promo code applied](docs/screenshots/cart.png)
+![My orders](docs/screenshots/orders.png)
+![Admin dashboard](docs/screenshots/admin.png)
+![Admin dashboard](docs/screenshots/admin2.png)
