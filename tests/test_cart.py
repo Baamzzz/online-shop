@@ -1,4 +1,5 @@
 """Tests for the MongoDB shopping cart and checkout."""
+
 from tests.test_auth import LOGIN_URL, PASSWORD, register
 
 CART_URL = "/api/v1/cart"
@@ -7,7 +8,6 @@ CART_URL = "/api/v1/cart"
 def add(client, product_id, quantity=1):
     """Helper: set a product's quantity in the cart."""
     return client.put(f"{CART_URL}/items", json={"product_id": product_id, "quantity": quantity})
-
 
 
 def test_cart_shows_live_names_prices_and_subtotal(customer, latte):

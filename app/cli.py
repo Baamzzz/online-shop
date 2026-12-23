@@ -1,10 +1,11 @@
-"""Command-line admin tools. 
+"""Command-line admin tools.
 
 Usage:
      python -m app.cli make-admin someone@example.com
      python -m app.cli seed
      python -m app.cli init-mongo
 """
+
 import argparse
 import sys
 from decimal import Decimal
@@ -22,6 +23,7 @@ SAMPLE_MENU = {
     "Lunch": [("Ham and Cheese Toastie", "4.50"), ("Avocado Toast", "5.20")],
 }
 
+
 def make_admin(email: str) -> None:
     """Give an existing user the admin role."""
     with SessionLocal() as db:
@@ -31,6 +33,7 @@ def make_admin(email: str) -> None:
         user.role = "admin"
         db.commit()
         print(f"{email} is now an admin")
+
 
 def seed() -> None:
     """Add sample categories and products. Does nothing if categories already exist."""
@@ -60,11 +63,13 @@ def init_mongo() -> None:
     mongo.events.create_index([("type", 1), ("created_at", -1)])
     print("MongoDB indexes created")
 
+
 def update_recommendations() -> None:
     """Rebuild 'customers also bought' from order history."""
     with SessionLocal() as db:
         count = compute_all(db, get_mongo())
     print(f"Recommendations updated for {count} products")
+
 
 def main() -> None:
     """Parse the command line and run the chosen command."""
@@ -86,6 +91,7 @@ def main() -> None:
         init_mongo()
     elif args.command == "recommendations":
         update_recommendations()
+
 
 if __name__ == "__main__":
     main()

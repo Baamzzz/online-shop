@@ -1,4 +1,5 @@
 """Authentication business login, kept separate from routes so it can be unit tested."""
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -7,8 +8,8 @@ from app.models import User
 
 def get_or_create_google_user(db: Session, info: dict) -> User:
     """Find the user for a verified Google identify, linking or creating an account."""
-    google_id = info["sub"] # Google's permanent, unique ID for this person
-    email= info["email"].lower()
+    google_id = info["sub"]  # Google's permanent, unique ID for this person
+    email = info["email"].lower()
 
     user = db.scalar(select(User).where(User.google_id == google_id))
     if user is None:

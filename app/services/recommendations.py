@@ -5,6 +5,7 @@ and stores the top matches for each product in MongoDB, ready for fast reads:
     {"_id": <product id>, "product_ids": [4, 2, 7], "updated_at": ...}
 It runs from the CLI for now, and nightly as a cloud function in Stage 8.
 """
+
 from collections import Counter, defaultdict
 from datetime import UTC, datetime
 
@@ -44,11 +45,11 @@ def for_product(db: Session, mongo: Database, product: Product, limit: int = 4) 
     doc = mongo.recommendations.find_one({"_id": product.id})
     ids = doc["product_ids"] if doc else []
 
-    recommended: list [Product] = []
+    recommended: list[Product] = []
     if ids:
         query = select(Product).where(Product.id.in_(ids), Product.is_active.is_(True))
         found = {p.id: p for p in db.scalars(query)}
-        recommended = [found[i] for i in ids if i in found] # Keep "most bought together" order
+        recommended = [found[i] for i in ids if i in found]  # Keep "most bought together" order
 
     if not recommended and product.category_id is not None:
         # New products have no order history yet, so suggest other from the same category

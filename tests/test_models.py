@@ -1,4 +1,5 @@
 """Tests for the SQL database models and their constraints."""
+
 from decimal import Decimal
 
 import pytest
@@ -13,6 +14,7 @@ def make_user(db, email="test@example.com"):
     db.add(user)
     db.commit()
     return user
+
 
 def test_order_links_user_items_and_products(db_session):
     """An order should connect to its user, its items and each item's product."""

@@ -1,5 +1,6 @@
-"""Web pages (HTML). Pages read data directly using the existing services; actions 
+"""Web pages (HTML). Pages read data directly using the existing services; actions
 such as logging in or adding to the cart are sent from the browser to the JSON API by static/app.js."""
+
 from pathlib import Path
 
 from fastapi import APIRouter, Query, Request, status
@@ -36,9 +37,7 @@ def home(
     category = int(category_id) if category_id and category_id.isdigit() else None
 
     query = (
-        select(Product)
-        .options(selectinload(Product.category))
-        .where(Product.is_active.is_(True))
+        select(Product).options(selectinload(Product.category)).where(Product.is_active.is_(True))
     )
     if q and q.strip():
         events.track(mongo, "search", user.id if user else None, query=q.strip().lower())
@@ -46,7 +45,7 @@ def home(
     if category is not None:
         query = query.where(Product.category_id == category)
 
-    context =  {
+    context = {
         "user": user,
         "q": q,
         "category_id": category,
@@ -90,8 +89,9 @@ def register_page(request: Request, user: OptionalUser):
     """Sign-up form."""
     return templates.TemplateResponse(request, "register.html", {"user": user})
 
+
 def _login_redirect() -> RedirectResponse:
-    """Send visitores who aren't logged in to the login page."""
+    """Send visitors who aren't logged in to the login page."""
     return RedirectResponse("/login", status_code=status.HTTP_303_SEE_OTHER)
 
 
@@ -118,6 +118,7 @@ def orders_page(request: Request, db: DbSession, user: OptionalUser, placed: boo
     context = {"user": user, "orders": db.scalars(query).all(), "placed": placed}
     return templates.TemplateResponse(request, "orders.html", context)
 
+
 @router.get("/admin", response_class=HTMLResponse)
 def admin_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUser):
     """Admin dashboard: analytics, low stock, recent orders and adding products."""
@@ -130,7 +131,7 @@ def admin_page(request: Request, db: DbSession, mongo: MongoDb, user: OptionalUs
             request, "not_found.html", {"user": user}, status_code=404
         )
 
-    low_stock = select(Product).where(Product.is_active.is_(True), Product.stock <=5)
+    low_stock = select(Product).where(Product.is_active.is_(True), Product.stock <= 5)
     recent_orders = (
         select(Order).options(selectinload(Order.items)).order_by(Order.id.desc()).limit(10)
     )

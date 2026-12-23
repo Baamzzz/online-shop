@@ -1,4 +1,5 @@
 """Tests for placing order, stock control and promo codes."""
+
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
@@ -25,6 +26,7 @@ def customer(client):
     register(client)
     login(client)
     return client
+
 
 def add_promo(db_session, **fields):
     """Helper: save a promo code straight to the test database."""
@@ -96,6 +98,7 @@ def test_customers_cannot_see_other_customers_orders(client, latte):
     client.post(LOGIN_URL, json={"email": "eve@example.com", "password": PASSWORD})
     assert client.get(f"{ORDERS_URL}/{order_id}").status_code == 404
 
+
 def test_empty_order_is_rejected(customer):
     """An order must have at least one item."""
     assert customer.post(ORDERS_URL, json={"items": []}).status_code == 422
@@ -125,3 +128,19 @@ def test_multi_item_order_charges_each_line_correctly(customer, latte, db_sessio
     db_session.refresh(croissant)
     assert latte.stock == 4
     assert croissant.stock == 2
+
+
+def test_customer_sees_own_order_history(customer, latte):
+    """GET /orders lists the customerr's own orders."""
+    place(customer, latte.id, quantity=2)
+    orders = customer.get(ORDERS_URL).json()
+    assert len(orders) == 1
+    assert orders[0]["total"] == "6.40"
+
+
+def test_promo_check_accepts_valid_code_and_rejects_unknown(customer, db_session):
+    """The checkout promo check confirms real codes (any case) and rejects made-up ones."""
+    add_promo(db_session, code="SAVE10", discount_percent=10)
+    valid = customer.post("/api/v1/promo/validate", json={"code": "save10"})
+    assert valid.json() == {"code": "SAVE10", "discount_percent": 10}
+    assert customer.post("/api/v1/promo/validate", json={"code": "NOPE"}).status_code == 400

@@ -1,4 +1,5 @@
 """Admin-only routes. Every route in this router requires the admin role."""
+
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
@@ -32,7 +33,6 @@ from app.services.storage import MAX_BYTES, UploadError, get_bucket
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 
 
-
 def _get_product_or_404(db: Session, product_id: int) -> Product:
     """Fetch a product (active or not) or raise 404."""
     product = db.get(Product, product_id)
@@ -47,11 +47,11 @@ def _check_category_exists(db: Session, category_id: int | None) -> None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Category does not exist")
 
 
-    
 @router.get("/users", response_model=list[UserOut])
 def list_users(db: DbSession) -> list[User]:
     """List all user accounts."""
     return list(db.scalars(select(User).order_by(User.id)))
+
 
 @router.post("/categories", response_model=CategoryOut, status_code=status.HTTP_201_CREATED)
 def create_category(data: CategoryCreate, db: DbSession) -> Category:
@@ -62,7 +62,7 @@ def create_category(data: CategoryCreate, db: DbSession) -> Category:
     db.add(category)
     db.commit()
     db.refresh(category)
-    return category 
+    return category
 
 
 @router.post("/products", response_model=ProductOut, status_code=status.HTTP_201_CREATED)
@@ -97,6 +97,7 @@ def delete_product(product_id: int, db: DbSession) -> None:
     product.is_active = False
     db.commit()
 
+
 @router.post("/promo-codes", response_model=PromoCodeOut, status_code=status.HTTP_201_CREATED)
 def create_promo_code(data: PromoCodeCreate, db: DbSession) -> PromoCode:
     """Create a promo code. Codes are stored in uppercase so matching ignores case."""
@@ -116,6 +117,7 @@ def list_all_order(db: DbSession) -> list[Order]:
     query = select(Order).options(selectinload(Order.items)).order_by(Order.id.desc())
     return list(db.scalars(query))
 
+
 @router.patch("/orders/{order_id}/status", response_model=OrderOut)
 def update_order_status(order_id: int, data: OrderStatusUpdate, db: DbSession) -> Order:
     """Move an order to a new status, e.g. paid or completed."""
@@ -126,6 +128,7 @@ def update_order_status(order_id: int, data: OrderStatusUpdate, db: DbSession) -
     db.commit()
     db.refresh(order)
     return order
+
 
 @router.get("/analytics", response_model=AnalyticsOut)
 def analytics(
@@ -150,6 +153,7 @@ def analytics(
             for row in events.top_searches(mongo, days)
         ],
     )
+
 
 @router.post("/products/{product_id}/image", response_model=ProductOut)
 def upload_product_image(

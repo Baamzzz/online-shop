@@ -5,3 +5,6 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 extend-exclude = ["alembic"]
+
+[tool.coverage.run]
+omit = ["api/cli.py"]

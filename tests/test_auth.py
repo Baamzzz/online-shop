@@ -1,4 +1,5 @@
 """Tests for registration, login, logout and password security."""
+
 from sqlalchemy import select
 
 from app.core.security import hash_password, verify_password
@@ -37,6 +38,7 @@ def test_register_returns_user_without_password(client):
     assert body["email"] == EMAIL
     assert "password" not in body
     assert "password_hash" not in body
+
 
 def test_password_is_stored_as_argon2_hash(client, db_session):
     """The database must hold an Argon2id hash, not the plain password."""
@@ -86,6 +88,7 @@ def test_logged_out_token_cannot_be_reused(client):
 
     client.cookies.set("access_token", stolen_token)
     assert client.get("/api/v1/auth/me").status_code == 401
+
 
 def test_login_is_rate_limited(client):
     """After 5 attempts in a minute, further logins are blocked with 429."""

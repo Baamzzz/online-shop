@@ -1,4 +1,5 @@
 """Reusable FastAPI dependencies for database access and authentication."""
+
 from typing import Annotated
 
 import jwt
@@ -15,10 +16,7 @@ COOKIE_NAME = "access_token"
 
 DbSession = Annotated[Session, Depends(get_db)]
 
-_unauthorised = HTTPException(
-    status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated"
-)
-
+_unauthorised = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
 
 
 def get_current_user(request: Request, db: DbSession) -> User:
@@ -38,7 +36,9 @@ def get_current_user(request: Request, db: DbSession) -> User:
         raise _unauthorised
     return user
 
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
 
 def require_admin(user: CurrentUser) -> User:
     """Allow only admins through. Logged-in customers get 403 Forbidden."""
@@ -50,6 +50,7 @@ def require_admin(user: CurrentUser) -> User:
 AdminUser = Annotated[User, Depends(require_admin)]
 
 MongoDb = Annotated[Database, Depends(get_mongo)]
+
 
 def get_optional_user(request: Request, db: DbSession) -> User | None:
     """Like get_current_user, but returns None for anonymous visitors instead of raising 401."""

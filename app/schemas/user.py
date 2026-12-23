@@ -1,4 +1,5 @@
 """Pydantic schemas: what the API accepts and returns for users."""
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 

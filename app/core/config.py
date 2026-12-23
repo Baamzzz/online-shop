@@ -1,8 +1,10 @@
 """Application configuration, loaded from environment cariables or a .env file."""
+
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_SECRET = "dev-only-insecure-secret-change-me"
+
 
 class Settings(BaseSettings):
     """Central settings object. Values in .env override the defaults below."""
@@ -20,7 +22,7 @@ class Settings(BaseSettings):
     # Google Cloud Storage bucket for product images (unstructured data)
     gcs_bucket_name: str = ""
 
-    #Google Pub/Sub: the app announces new orders here for the cloud functions
+    # Google Pub/Sub: the app announces new orders here for the cloud functions
     gcp_project_id: str = ""
     pubsub_order_topic: str = ""
 
@@ -41,7 +43,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def refuse_default_secret_in_production(self) -> "Settings":
         """Fail fast rather than run in production with a guessable signing key."""
-        if self.environment == "production" and DEFAULT_SECRET in(
+        if self.environment == "production" and DEFAULT_SECRET in (
             self.jwt_secret_key,
             self.session_secret_key,
         ):

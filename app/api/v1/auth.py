@@ -1,4 +1,5 @@
 """Authentication route: register, login, logout and current user."""
+
 from datetime import UTC, datetime
 
 import jwt
@@ -27,11 +28,12 @@ def _set_auth_cookie(response: Response, user: User) -> None:
     response.set_cookie(
         key=COOKIE_NAME,
         value=create_access_token(user.id, user.role),
-        httponly=True, # Javascript can't read it, protecting against XSS token theft
-        secure=settings.cookie_secure, # HTTPS only in production
-        samesite="lax", # not sent on cross-site POSTs, helping against CSRF
+        httponly=True,  # Javascript can't read it, protecting against XSS token theft
+        secure=settings.cookie_secure,  # HTTPS only in production
+        samesite="lax",  # not sent on cross-site POSTs, helping against CSRF
         max_age=settings.access_token_expire_minutes * 60,
     )
+
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -47,6 +49,7 @@ def register(data: UserCreate, db: DbSession) -> User:
     db.commit()
     db.refresh(user)
     return user
+
 
 @router.post("/login", response_model=UserOut)
 @limiter.limit("5/minute")
@@ -81,7 +84,7 @@ def logout(request: Request, response: Response, db: DbSession) -> None:
             )
             db.commit()
         except jwt.InvalidTokenError:
-            pass # Token already invalid or expired, so there's nothing to revoke
+            pass  # Token already invalid or expired, so there's nothing to revoke
         response.delete_cookie(COOKIE_NAME)
 
 
@@ -90,11 +93,13 @@ def read_me(user: CurrentUser) -> User:
     """Return the logged-in user. A simpled protected route."""
     return user
 
+
 @router.get("/google/login")
 async def google_login(request: Request):
     """Send the user to Google's sign-in page."""
     redirect_uri = request.url_for("google_callback")
     return await oauth.google.authorize_redirect(request, redirect_uri)
+
 
 @router.get("/google/callback", name="google_callback")
 async def google_callback(request: Request, db: DbSession) -> RedirectResponse:

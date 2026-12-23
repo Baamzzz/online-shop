@@ -1,4 +1,5 @@
 """Database engine and session setup for the SQL (Neon Postgres) database."""
+
 from collections.abc import Generator
 
 from sqlalchemy import create_engine

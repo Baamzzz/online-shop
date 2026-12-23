@@ -35,12 +35,18 @@ def track(mongo: Database, event_type: str, user_id: int | None, **details) -> N
 def most_viewed(mongo: Database, days: int, limit: int = 5) -> list[dict]:
     """Aggregation pipeline: count product views in the last N days, most viewed first."""
     pipeline = [
-        {"$match": {"type": "product_view", "created_at": {"$gte": _utc_now() - timedelta(days=days)}}},
+        {
+            "$match": {
+                "type": "product_view",
+                "created_at": {"$gte": _utc_now() - timedelta(days=days)},
+            }
+        },
         {"$group": {"_id": "$product_id", "views": {"$sum": 1}}},
         {"$sort": {"views": -1}},
-        {"$limit": limit},    
+        {"$limit": limit},
     ]
     return list(mongo.events.aggregate(pipeline))
+
 
 def top_searches(mongo: Database, days: int, limit: int = 5) -> list[dict]:
     """Aggregation pipeline: the most common search terms in the last N days."""

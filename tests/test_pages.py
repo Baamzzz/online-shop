@@ -1,4 +1,5 @@
 """Tests for the HTML pages of the shop."""
+
 from datetime import UTC, datetime
 
 

@@ -1,4 +1,5 @@
 """Entry point for the FastAPI application"""
+
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -33,11 +34,13 @@ app.include_router(orders.router, prefix="/api/v1")
 app.include_router(cart.router, prefix="/api/v1")
 app.include_router(reviews.router, prefix="/api/v1")
 # Front end: static files (CSS/JS) and the HTML pages
-app.mount("/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static")
+app.mount(
+    "/static", StaticFiles(directory=Path(__file__).resolve().parent / "static"), name="static"
+)
 app.include_router(pages.router)
 
 
 @app.get("/health", tags=["system"])
 def health_check() -> dict[str, str]:
     """liveness check, used by tests and later by Cloud Run."""
-    return{"status": "ok"}
+    return {"status": "ok"}

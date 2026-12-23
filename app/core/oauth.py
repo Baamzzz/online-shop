@@ -1,4 +1,5 @@
 """Google OAuth 2.0 / OpenID Connect client configuration."""
+
 from authlib.integrations.starlette_client import OAuth
 
 from app.core.config import settings

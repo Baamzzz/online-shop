@@ -1,4 +1,5 @@
 """Pydantic schemas for the admin analytics view."""
+
 from pydantic import BaseModel
 
 
