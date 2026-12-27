@@ -1,7 +1,6 @@
 """Authentication route: register, login, logout and current user."""
 
 import logging
-
 from datetime import UTC, datetime
 
 import jwt
@@ -114,7 +113,7 @@ async def google_callback(request: Request, db: DbSession) -> RedirectResponse:
         # Authlib checks the state value (CSRF protection) and the ID token's signature
         token = await oauth.google.authorize_access_token(request)
     except OAuthError as exc:
-        logger.warning("Google sign-in failed: %s, exc.error")
+        logger.warning("Google sign-in failed: %s", exc.error)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Google sign-in failed") from None
 
     info = token.get("userinfo")
