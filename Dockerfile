@@ -5,7 +5,7 @@ FROM python:3.14-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-WORKDIR /APP
+WORKDIR /app
 
 # Installs packages first, so Docker can reuse this step when only the code changes
 COPY requirements.txt .

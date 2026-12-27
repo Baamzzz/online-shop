@@ -1,5 +1,6 @@
 """Authentication route: register, login, logout and current user."""
 
+import logging
 from datetime import UTC, datetime
 
 import jwt
@@ -21,6 +22,8 @@ from app.core.security import (
 from app.models import RevokedToken, User
 from app.schemas.user import UserCreate, UserLogin, UserOut
 from app.services.auth import get_or_create_google_user
+
+logger = logging.getLogger(__name__)
 
 
 def _set_auth_cookie(response: Response, user: User) -> None:
@@ -57,12 +60,14 @@ def login(request: Request, data: UserLogin, response: Response, db: DbSession) 
     """Check credentials and set the JWT in an HttpOnly cookie."""
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     # One generic error for unknown email AND wrong password,
-    # so attackers can't use login to discore which emails have accounts
+    # so attackers can't use login to discover which emails have accounts
     if (
         user is None
         or user.password_hash is None
         or not verify_password(data.password, user.password_hash)
     ):
+        client_ip = request.client.host if request.client else "unknown"
+        logger.warning("Failed login attempt from %s", client_ip)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
 
     _set_auth_cookie(response, user)
@@ -90,7 +95,7 @@ def logout(request: Request, response: Response, db: DbSession) -> None:
 
 @router.get("/me", response_model=UserOut)
 def read_me(user: CurrentUser) -> User:
-    """Return the logged-in user. A simpled protected route."""
+    """Return the logged-in user. A simple protected route."""
     return user
 
 
@@ -107,15 +112,17 @@ async def google_callback(request: Request, db: DbSession) -> RedirectResponse:
     try:
         # Authlib checks the state value (CSRF protection) and the ID token's signature
         token = await oauth.google.authorize_access_token(request)
-    except OAuthError:
+    except OAuthError as exc:
+        logger.warning("Google sign-in failed: %s", exc.error)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Google sign-in failed") from None
 
     info = token.get("userinfo")
     if not info or not info.get("email_verified"):
+        logger.warning("Google sign-in rejected: email not verified")
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Google email is not verified")
 
     user = get_or_create_google_user(db, info)
-    # Redirect to the docs for now; this becomes the shop home page in the front-end stage
+    # Send the user to the home page, now logged in
     response = RedirectResponse(url="/", status_code=status.HTTP_303_SEE_OTHER)
     _set_auth_cookie(response, user)
     return response

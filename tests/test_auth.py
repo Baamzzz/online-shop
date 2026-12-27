@@ -69,7 +69,7 @@ def test_login_sets_httponly_cookie_and_unlocks_me(client):
 
 
 def test_wrong_password_returns_401(client):
-    """A wrong passworod is rejected."""
+    """A wrong password is rejected."""
     register(client)
     assert login(client, password="WrongPassword1").status_code == 401
 
@@ -96,3 +96,9 @@ def test_login_is_rate_limited(client):
     for _ in range(5):
         login(client, password="WrongPassword1")
     assert login(client, password="WrongPassword1").status_code == 429
+
+def test_failed_login_is_logged(client, caplog):
+    """A failed login writes a warning so it can be monitored."""
+    register(client)
+    login(client, password="WrongPassword1")
+    assert "Failed login attempt" in caplog.text

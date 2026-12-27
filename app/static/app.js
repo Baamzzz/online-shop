@@ -130,7 +130,7 @@ promoForm?.addEventListener("submit", async (event) => {
         result.textContent = `${promo.code} applied!`
         result.className = "message success";
     } catch (error) {
-        applied.value = ""; // a rejectede code must not be sent with the order
+        applied.value = ""; // a rejected code must not be sent with the order
         hideDiscount();
         result.textContent = error.message;
         result.className = "message error";
