@@ -91,6 +91,39 @@ The idea behind this is that Google checks who you are, so your Google password 
 
 This can be found in `app/core/oauth.py` and can be tested in test_google_auth.py
 
+### Browser protections
+
+#### Content Security Policy (CSP)
+This is like a guest list for the browser. The site tells the browser exactly where scripts, styles and images are allowed to come from, and anything not on the list is refused. Only the site's own JavaScript file is allowed to run, so even if an attacker managed to sneak a script into a page, the browser would refuse to run it (XSS). It also stops other websites from loading the shop invisibly inside their own page to trick users into clicking things (clickjacking).
+
+This can be found in `app/main.py` and is tested in `test_security_headers_are_set`
+
+(The Content Security Policy still allows inline styles, because the product photo background uses one. This could be removed with CSP nonces.)
+
+#### Security headers
+Every response comes with a set of instructions for the browser: only ever use HTTPS (HSTS), don't guess what type a file is (nosniff), don't let other sites frame the page, don't tell other sites which page the user came from, and switch off the camera, microphone and location because the shop never needs them.
+
+This can be found in `app/main.py` and is tested in `test_security_headers_are_set`
+
+### Supply chain
+
+#### Pinned dependencies and Dependabot
+Every package is locked to an exact version, like a recipe that names the exact brand of each ingredient. This means the version that passed the tests is exactly the version that goes live, and a bad or compromised update can't sneak in on its own. Dependabot checks weekly for updates and opens a pull request for each one, so the tests check it before anything changes.
+
+This can be found in `requirements.txt`, `requirements-dev.txt` and `.github/dependabot.yml`
+
+#### Subresource Integrity (SRI)
+The styling file (Pico CSS) is loaded from an outside website, so the page stores a fingerprint of the exact file. If the file is ever changed, for example if the outside website gets hacked, the fingerprint won't match and the browser refuses to use it.
+
+This can be found in `app/templates/base.html`
+
+### Monitoring
+
+#### Logging failed sign-ins
+Failed password logins (with the visitor's IP address) and failed Google sign-ins are written to the logs, like a security guard noting every time someone tries the wrong key. This means brute-force attacks can be spotted in Cloud Logging. Emails and passwords are never written to the logs, to keep personal data out of them (GDPR).
+
+This can be found in `app/api/v1/auth.py` and is tested in `test_failed_login_is_logged`
+
 ### Who can do what?
 
 #### Admin Roles
@@ -161,7 +194,7 @@ This can be seen when you try to make a request without a token you get error 40
 
 ## Testing 
 
-The project has 100 automated tests with about 90% code coverage. They check normal use (placing an order, adding to the cart, writing a review) as well as attacks and mistakes, such as paying with a fake price, viewing someone else's order, or uploading a disguised file.
+The project has 102 automated tests with about 95% code coverage. They check normal use (placing an order, adding to the cart, writing a review) as well as attacks and mistakes, such as paying with a fake price, viewing someone else's order, or uploading a disguised file.
 
 The tests never touch the real databases or Google Cloud. Instead they use stand-ins: an in-memory SQLite database instead of Neon, mongomock instead of MongoDB Atlas, and fake versions of the storage bucket and Pub/Sub. This makes them fast, safe to run anywhere, and means no passwords are needed to run them.
 
@@ -173,7 +206,7 @@ Run the tests with:
 
     pytest --cov=app
 
-This should give you about 89% code coverage, this is because the uncovered lines connect to the real cloud services, which the tests deliberately replace with fakes.
+This should give you about 95% code coverage, this is because the uncovered lines connect to the real cloud services, which the tests deliberately replace with fakes.
 
 ## Running Locally
 
@@ -214,7 +247,15 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for every setup step, command and setting, an
 | Cloud security | See the Security section | `app/core`, `DEPLOYMENT.md` |
 | Deployment | Docker on Cloud Run, auto-deployed by GitHub Actions | `Dockerfile`, `.github/workflows`, `DEPLOYMENT.md` |
 | Front End | Shop, product, cart, checkout, orders and admin pages | `app/templates`, `app/web` |
-| Code Quality | Docstrings, type hints, ruff, 100 tests, CI, feature branches and pull requests | `tests/`, `.github/workflows/ci.yml` |
+| Code Quality | Docstrings, type hints, ruff, 102 tests, CI, feature branches and pull requests | `tests/`, `.github/workflows/ci.yml` |
+
+## Future Improvements
+
+1. An alert in Cloud Monitoring when failed logins suddenly spike.
+2. Multi-factor authentication for admin accounts.
+3. A dedicated service account for the order email function.
+4. A real email service such as SendGrid.
+5. A web application firewall (Cloud Armor) in front of Cloud Run.
 
 ## Screenshots
 
