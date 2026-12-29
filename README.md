@@ -124,6 +124,11 @@ Failed password logins (with the visitor's IP address) and failed Google sign-in
 
 This can be found in `app/api/v1/auth.py` and is tested in `test_failed_login_is_logged`
 
+This is what a failed login looks like in Cloud Logging on the live site (My IP address has been scribbled over):
+
+![Failed login attempt recorded in Cloud Logging]
+(docs/screenshots/failed-login-log.png)
+
 ### Who can do what?
 
 #### Admin Roles
